@@ -41,8 +41,8 @@ set -u
 cd /app
 pnpm --filter @rakazo/api start & p1=$!
 pnpm --filter @rakazo/worker start & p2=$!
-# The web server needs none of the api secrets (upstream drops the same set).
-env -u DATABASE_URL -u ENCRYPTION_KEY -u BETTER_AUTH_SECRET \
+# The web server needs none of the api or sandbox secrets (upstream v0.19 start.sh drops the same set).
+env -u DATABASE_URL -u ENCRYPTION_KEY -u BETTER_AUTH_SECRET -u E2B_API_KEY -u DAYTONA_API_KEY \
   pnpm --filter @rakazo/web preview --host :: --port "${PORT:-5173}" & p3=$!
 wait -n "$p1" "$p2" "$p3"
 kill "$p1" "$p2" "$p3" 2>/dev/null

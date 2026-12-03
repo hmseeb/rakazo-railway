@@ -74,7 +74,9 @@ if bots:
 else:  # bootstrap-owner accounts skip the onboarding that seeds the starter bot
     bot = rpc("bots/create", {"name": "Journey", "instructions": "Answer briefly."})
     print("  created bot", bot["name"], bot["id"])
-sent = rpc("threads/send", {"botId": bot["id"], "text": "Reply with exactly the word: pineapple"})
+# A small task, not "reply with exactly X": since v0.19 a fresh bot may open with an intro card,
+# and Haiku has treated an echo instruction as embedded data. "51" appears in no prompt.
+sent = rpc("threads/send", {"botId": bot["id"], "text": "What is 17 times 3? Answer with the number."})
 print("4 sent to", bot.get("name"), "run", sent["runId"])
 reply = None
 for _ in range(36):
@@ -83,12 +85,11 @@ for _ in range(36):
     for m in page.get("messages", []):
         if m.get("role") in ("assistant", "bot") or m.get("authorKind") == "bot" or m.get("botId") == bot["id"]:
             text = json.dumps(m.get("blocks", m))
-            # The prompt itself also says pineapple; only a reply without it counts.
-            if "pineapple" in text.lower() and "reply with" not in text.lower():
+            if m.get("runId") == sent["runId"] and "51" in text:
                 reply = text
     if reply:
         break
 if not reply:
-    raise SystemExit(f"FAIL no bot reply containing 'pineapple'; last page: {json.dumps(page)[:1500]}")
+    raise SystemExit(f"FAIL no bot reply containing '51' in this run; last page: {json.dumps(page)[:1500]}")
 print("4 bot reply:", reply[:300])
 print("PASS journey")

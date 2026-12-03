@@ -17,7 +17,10 @@ optional cloud computers.
 ## After deploy
 
 1. Set `OWNER_EMAIL` at deploy time. Open the public URL and sign in with it
-   and the generated `OWNER_PASSWORD` (Rakazo service, Variables tab).
+   and the generated `OWNER_PASSWORD` (Rakazo service, Variables tab). Then
+   change the password in the app's account settings. The variable is only the
+   first password: it is generated so it always meets upstream's 16-character
+   minimum (a shorter one would stop the boot), and later restarts ignore it.
 2. Bots can chat immediately once a model is connected. Either paste an
    OpenRouter key at deploy time or connect a model in the UI after signup.
 3. Bot computers are **off by default** (`SANDBOX_PROVIDER=none`) because

@@ -5,7 +5,7 @@
 # Usage: test/contract.sh [image-ref]
 set -uo pipefail
 
-IMAGE="${1:-ghcr.io/hmseeb/rakazo-railway/app:v0.16.0-r1}"
+IMAGE="${1:-ghcr.io/hmseeb/rakazo-railway/app:v0.19.0-r1}"
 NET="rakazo-contract-$$"
 PG="rakazo-pg-$$"
 APP="rakazo-app-$$"
@@ -54,6 +54,8 @@ docker run -d --name "$APP" --network "$NET" -p 127.0.0.1:$HOST_PORT:5173 \
   -e OWNER_EMAIL=owner@contract.test \
   -e OWNER_PASSWORD="$OWNER_PW" \
   -e SANDBOX_PROVIDER=none \
+  -e E2B_API_KEY=contract-e2b-key \
+  -e DAYTONA_API_KEY=contract-daytona-key \
   -e DATA_DIR=/data \
   "$IMAGE" >/dev/null || fail "app start"
 
@@ -76,9 +78,23 @@ docker exec -u node "$APP" touch /data/.contract-write-test \
   || fail "uid 1000 cannot write /data (volume chown missing)"
 
 # 4. All three processes alive.
-# /proc, not ps: the upstream slim base ships without procps.
-procs=$(docker exec "$APP" bash -c 'for f in /proc/[0-9]*/cmdline; do tr "\\0" " " < "$f" 2>/dev/null; echo; done | grep -c "^pnpm --filter @rakazo/\(api\|worker\|web\) "')
-[ "$procs" -ge 3 ] || fail "expected api+worker+web running, found $procs"
+# /proc, not ps: the upstream slim base ships without procps. Match the pnpm
+# binary path (/usr/local/bin/pnpm or corepack's pnpm-native), never a bare
+# "pnpm --filter": the boot's own bash -c cmdline holds that text too.
+cmdlines=$(docker exec "$APP" bash -c 'for f in /proc/[0-9]*/cmdline; do { tr "\\0\\n" "  " < "$f"; echo; } 2>/dev/null; done')
+for s in api worker web; do
+  echo "$cmdlines" | grep -qE "/pnpm(-native)? --filter @rakazo/$s " || fail "$s process not running"
+done
+
+# 4b. The web server holds no api or sandbox secrets (upstream v0.19 start.sh
+# drops the same set), so a web-side bug cannot leak them from /proc.
+webenv=$(docker exec -u node "$APP" bash -c 'for f in /proc/[0-9]*/cmdline; do
+  { tr "\\0\\n" "  " < "$f"; echo; } 2>/dev/null | grep -qE "/pnpm(-native)? --filter @rakazo/web " || continue
+  echo "WEBPROC"; { tr "\\0" "\\n" < "${f%/cmdline}/environ"; } 2>/dev/null
+done')
+echo "$webenv" | grep -q "^PATH=" || fail "could not read the web process environment"
+leaked=$(echo "$webenv" | grep -oE "^(DATABASE_URL|ENCRYPTION_KEY|BETTER_AUTH_SECRET|E2B_API_KEY|DAYTONA_API_KEY|OWNER_PASSWORD)=" | sort -u | tr "\n" " ")
+[ -z "$leaked" ] || fail "web process environment holds: $leaked"
 
 # 5. Railway's healthchecker sends Host: healthcheck.railway.app. vite preview
 # must answer it or every deploy dies at healthcheck, while other unknown Hosts

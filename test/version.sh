@@ -2,13 +2,13 @@
 # Version-pin test: every place that names the upstream release or our wrapper
 # tag must agree, and the image itself must contain that upstream release.
 # Usage: test/version.sh [upstream-version] [wrapper-tag]
-#   e.g. test/version.sh v0.16.0 v0.16.0-r1
+#   e.g. test/version.sh v0.19.0 v0.19.0-r1
 # Pass SKIP_IMAGE=1 to check the files only (no docker).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-UP="${1:-v0.16.0}"
-TAG="${2:-v0.16.0-r1}"
+UP="${1:-v0.19.0}"
+TAG="${2:-v0.19.0-r1}"
 REF="ghcr.io/hmseeb/rakazo-railway/app:$TAG"
 fail=0
 check() { # check DESCRIPTION COMMAND...

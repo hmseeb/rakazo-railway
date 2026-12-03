@@ -82,14 +82,17 @@ reply = None
 for _ in range(36):
     time.sleep(5)
     page = rpc("threads/messages", {"botId": bot["id"]})
-    for m in page.get("messages", []):
-        if m.get("role") in ("assistant", "bot") or m.get("authorKind") == "bot" or m.get("botId") == bot["id"]:
+    msgs = page.get("messages", [])
+    # After the sent message. A fresh bot may answer in a follow-up run, after an intro card.
+    start = next((m["seq"] for m in msgs if m.get("role") == "user" and m.get("runId") == sent["runId"]), None)
+    for m in msgs:
+        if start is not None and m.get("seq", -1) > start and m.get("role") == "bot":
             text = json.dumps(m.get("blocks", m))
-            if m.get("runId") == sent["runId"] and "51" in text:
+            if "51" in text:
                 reply = text
     if reply:
         break
 if not reply:
-    raise SystemExit(f"FAIL no bot reply containing '51' in this run; last page: {json.dumps(page)[:1500]}")
+    raise SystemExit(f"FAIL no bot reply containing '51' after the sent message; last page: {json.dumps(page)[:1500]}")
 print("4 bot reply:", reply[:300])
 print("PASS journey")

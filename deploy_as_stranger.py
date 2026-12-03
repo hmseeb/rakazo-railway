@@ -8,6 +8,7 @@ Usage: deploy_as_stranger.py <owner-email> [config.json]
   can be tested before the live template changes. Default: the live template.
 Test deploys go to My Projects (workspace rule since 2026-11-26)."""
 import json
+import os
 import pathlib
 import sys
 import time
@@ -15,7 +16,11 @@ import time
 sys.path.insert(0, str(pathlib.Path("~/.claude/skills/create-template-for-railway/scripts").expanduser()))
 import rw  # noqa: E402
 
-TEMPLATE_ID = "f4af9e50-05a3-4925-a48d-fdacd2595720"
+# No default on purpose: deploys from the PUBLISHED template count in its public
+# stats and health (the old listing hit health 50 that way). Make a throwaway
+# draft with republish.py and pass its id: TEMPLATE_ID=<draft-id> deploy_as_stranger.py ...
+TEMPLATE_ID = os.environ["TEMPLATE_ID"]
+assert TEMPLATE_ID != "6a608432-0467-4844-9bf6-0a742afc2103", "never test-deploy the published template"
 WORKSPACE_ID = "d10da65a-297f-4ba4-8cef-2fa9bb45fdef"  # My Projects (test deploys)
 
 owner_email = sys.argv[1]

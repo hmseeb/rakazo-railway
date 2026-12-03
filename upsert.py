@@ -17,7 +17,7 @@ sys.path.insert(0, str(pathlib.Path("~/.claude/skills/create-template-for-railwa
 import rw  # noqa: E402
 
 HERE = pathlib.Path(__file__).parent
-TEMPLATE_ID = "f4af9e50-05a3-4925-a48d-fdacd2595720"
+TEMPLATE_ID = "6a608432-0467-4844-9bf6-0a742afc2103"
 CODE = "rakazo-single-container"
 WORKSPACE = "fc4796db-2c6c-4354-a564-d4a1d900af53"  # Auromations
 IMAGE = json.loads((HERE / "template.json").read_text())["image"]["ref"]

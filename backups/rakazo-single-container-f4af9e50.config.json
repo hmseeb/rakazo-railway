@@ -1,0 +1,190 @@
+{
+  "buckets": {},
+  "services": {
+    "d060fcd3-b301-4fb6-9781-aba75a056fd6": {
+      "icon": "https://devicons.railway.app/i/postgresql.svg",
+      "name": "Postgres",
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:17"
+      },
+      "variables": {
+        "PGDATA": {
+          "isOptional": false,
+          "description": "Where the database is initialized. A subdirectory of the mount, because a volume root is never empty and initdb refuses a non-empty directory.",
+          "defaultValue": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGHOST": {
+          "isOptional": false,
+          "defaultValue": "${{RAILWAY_PRIVATE_DOMAIN}}"
+        },
+        "PGPORT": {
+          "isOptional": false,
+          "defaultValue": "5432"
+        },
+        "PGUSER": {
+          "isOptional": false,
+          "defaultValue": "${{POSTGRES_USER}}"
+        },
+        "PGDATABASE": {
+          "isOptional": false,
+          "defaultValue": "${{POSTGRES_DB}}"
+        },
+        "PGPASSWORD": {
+          "isOptional": false,
+          "defaultValue": "${{POSTGRES_PASSWORD}}"
+        },
+        "POSTGRES_DB": {
+          "isOptional": false,
+          "defaultValue": "railway"
+        },
+        "DATABASE_URL": {
+          "isOptional": false,
+          "defaultValue": "postgresql://${{PGUSER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{PGDATABASE}}"
+        },
+        "POSTGRES_USER": {
+          "isOptional": false,
+          "defaultValue": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "isOptional": false,
+          "defaultValue": "820"
+        },
+        "POSTGRES_PASSWORD": {
+          "isOptional": false,
+          "defaultValue": "${{ secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\") }}"
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "isOptional": false,
+          "defaultValue": "60"
+        }
+      },
+      "volumeMounts": {
+        "d060fcd3-b301-4fb6-9781-aba75a056fd6": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      }
+    },
+    "eca19b97-9e3d-4a93-92b2-a3a4b2b00295": {
+      "icon": "https://raw.githubusercontent.com/elie222/rakazo/v0.1.6/apps/web/public/favicon.svg",
+      "name": "Rakazo",
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/api/auth/capabilities",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "ghcr.io/hmseeb/rakazo-railway/app:v0.19.0-r1"
+      },
+      "variables": {
+        "PORT": {
+          "isOptional": false,
+          "description": "Pinned to the port the public domain targets. Railway injects 8080 otherwise and the healthcheck drifts off the real listener.",
+          "defaultValue": "5173"
+        },
+        "API_URL": {
+          "isOptional": false,
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}"
+        },
+        "DATA_DIR": {
+          "isOptional": false,
+          "defaultValue": "/data"
+        },
+        "NODE_ENV": {
+          "isOptional": false,
+          "defaultValue": "production"
+        },
+        "WEB_ORIGIN": {
+          "isOptional": false,
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}"
+        },
+        "E2B_API_KEY": {
+          "isOptional": true,
+          "description": "Only when SANDBOX_PROVIDER is e2b.",
+          "defaultValue": ""
+        },
+        "OWNER_EMAIL": {
+          "isOptional": false,
+          "description": "Your email. The first boot creates this account; sign in with it and OWNER_PASSWORD.",
+          "defaultValue": ""
+        },
+        "RAKAZO_HOST": {
+          "isOptional": false,
+          "description": "The web server only answers requests for this hostname (vite allowedHosts). It is the public domain and never needs changing.",
+          "defaultValue": "${{RAILWAY_PUBLIC_DOMAIN}}"
+        },
+        "DATABASE_URL": {
+          "isOptional": false,
+          "description": "Wired to the Postgres service in this template.",
+          "defaultValue": "${{Postgres.DATABASE_URL}}"
+        },
+        "ENCRYPTION_KEY": {
+          "isOptional": false,
+          "description": "Encrypts the provider keys and bot secrets people add inside the app. Generated for you. Changing it makes every stored key permanently unreadable, so leave it alone.",
+          "defaultValue": "${{secret(64, \"0123456789abcdef\")}}"
+        },
+        "OWNER_PASSWORD": {
+          "isOptional": false,
+          "description": "Generated first password for OWNER_EMAIL. Read it in this service's Variables tab, then change it in account settings. Changing this later does not reset the account.",
+          "defaultValue": "${{secret(24)}}"
+        },
+        "BETTER_AUTH_URL": {
+          "isOptional": false,
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}"
+        },
+        "DAYTONA_API_KEY": {
+          "isOptional": true,
+          "description": "Only when SANDBOX_PROVIDER is daytona.",
+          "defaultValue": ""
+        },
+        "SIGNUPS_ENABLED": {
+          "isOptional": false,
+          "description": "Closed by default so strangers cannot register on your public URL. Your account comes from OWNER_EMAIL. Set true (or use SIGNUP_ALLOWLIST) to let others register.",
+          "defaultValue": "false"
+        },
+        "SANDBOX_PROVIDER": {
+          "isOptional": false,
+          "description": "Where bot computers run: none, e2b or daytona. Docker is not possible on Railway, so the default is none: bots chat and use tools but cannot open a desktop. Pick a provider and fill in its API key below to enable computers. Safe to change later with a redeploy.",
+          "defaultValue": "none"
+        },
+        "BETTER_AUTH_SECRET": {
+          "isOptional": false,
+          "description": "Signs everyone's sessions. Generated for you. Changing it signs everybody out; it loses no data.",
+          "defaultValue": "${{secret(32)}}"
+        },
+        "OPENROUTER_API_KEY": {
+          "isOptional": true,
+          "description": "Deployment-wide fallback model key. Optional: a model can also be connected in the UI after signup, where the app verifies the key before storing it. Every model call is billed to the key you provide.",
+          "defaultValue": ""
+        },
+        "PI_DEFAULT_PROVIDER": {
+          "isOptional": false,
+          "defaultValue": "openrouter"
+        },
+        "SCREEN_PROXY_SECRET": {
+          "isOptional": false,
+          "description": "Guards the noVNC screen proxy used when bots have computers. Generated for you. Unused while SANDBOX_PROVIDER is none.",
+          "defaultValue": "${{secret(32)}}"
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:5173": {
+            "port": 5173
+          }
+        }
+      },
+      "volumeMounts": {
+        "eca19b97-9e3d-4a93-92b2-a3a4b2b00295": {
+          "mountPath": "/data"
+        }
+      }
+    }
+  }
+}

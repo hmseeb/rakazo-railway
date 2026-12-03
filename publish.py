@@ -8,13 +8,13 @@ import sys
 sys.path.insert(0, str(pathlib.Path("~/.claude/skills/create-template-for-railway/scripts").expanduser()))
 import rw  # noqa: E402
 
-TEMPLATE_ID = "f4af9e50-05a3-4925-a48d-fdacd2595720"
+TEMPLATE_ID = "6a608432-0467-4844-9bf6-0a742afc2103"
 WORKSPACE = "fc4796db-2c6c-4354-a564-d4a1d900af53"  # Auromations
 # 75 characters is the hard limit and Railway truncates silently past it. This
 # is the field marketplace search actually reads, so the keywords live here
 # rather than in the name, where they would only cost a worse permanent URL.
 ICON = "https://raw.githubusercontent.com/elie222/rakazo/v0.1.6/apps/web/public/favicon.svg"
-DESCRIPTION = "Persistent AI teammates with memory and routines. BYO model key"
+DESCRIPTION = "Grok Bot alternative: persistent AI teammates with memory and routines"
 README = (pathlib.Path(__file__).parent / "TEMPLATE_OVERVIEW.md").read_text()
 assert len(DESCRIPTION) <= 75, len(DESCRIPTION)
 

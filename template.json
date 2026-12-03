@@ -140,5 +140,6 @@
     }
   ],
   "$note_prompts": "Four prompts, three of them skippable: SANDBOX_PROVIDER (default none), one provider key, and an optional OpenRouter key. No account signup blocks the deploy button.",
-  "telemetry": "PostHog keys unset by default. Nothing leaves the deployment except calls to providers the deployer configures with the deployer's own keys."
+  "telemetry": "PostHog keys unset by default. Nothing leaves the deployment except calls to providers the deployer configures with the deployer's own keys.",
+  "$published": "2026-12-04: template 6a608432-0467-4844-9bf6-0a742afc2103, /deploy/rakazo-single-container, display name 'Rakazo', description 'Grok Bot alternative: persistent AI teammates with memory and routines'. Replaced f4af9e50 (deleted; its test deploys had dragged public stats to 7 projects / 1 active / health 50). Deleting tombstones the old code, so the new template reclaimed the same slug by being created as 'Rakazo Single Container', then renamed via templateChangeSetStage metadata.name. Test only from throwaway drafts (republish.py), never the published id."
 }

@@ -15,6 +15,8 @@ OWNER_PW="contract-owner-pw-$$-0123456789"
 cleanup() {
   docker rm -f "$APP" "$PG" >/dev/null 2>&1
   docker network rm "$NET" >/dev/null 2>&1
+  # In the trap, not only after PASS: failed runs used to leave a volume each.
+  docker volume rm "rakazo-data-$$" >/dev/null 2>&1
 }
 trap cleanup EXIT
 fail() { echo "FAIL: $1"; exit 1; }
